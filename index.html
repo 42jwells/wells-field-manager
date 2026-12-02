@@ -311,6 +311,61 @@ button.mtag.on{outline:3px solid var(--accent);outline-offset:1px;z-index:2}
 }
 
 .tlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+
+/* v4 additions: inline errors, date fields, photo remove, 3D / 4D model viewer */
+[hidden]{display:none!important}
+:root{--stage:#DCE3E8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--stage:#1A232C}}
+:root[data-theme="dark"]{--stage:#1A232C}
+.top h1:focus{outline:none}
+a{color:var(--info)}
+input[type=date]{width:100%;min-height:52px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;font-size:16px;line-height:1.4;-webkit-appearance:none;appearance:none;display:block}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.err{color:var(--bad);font-size:14px;font-weight:600;line-height:1.35;margin:0}
+[aria-invalid="true"]{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
+.sec[aria-invalid="true"],.field[aria-invalid="true"]{box-shadow:none;border-radius:10px;outline:2px solid var(--bad);outline-offset:4px}
+.btn.ghost{background:transparent;color:var(--muted);border-color:transparent;min-height:48px;font-weight:600}
+.btn.ghost.arm{color:var(--bad);border-color:var(--bad)}
+.btn[disabled]{opacity:.4;cursor:default}
+.stepper button.arm{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.lrow{gap:8px}
+.pwrap{position:relative}
+.prm{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);background:var(--fg);color:var(--bg);font-size:13px;line-height:1;display:grid;place-items:center;padding:0}
+.sigimg{display:block;width:100%;max-width:360px;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+.linkbtn{background:none;border:0;padding:0;color:var(--info);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;text-align:left;font-size:inherit}
+.hist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.b-model{background:var(--info-bg);color:var(--info)}
+.empty.stack{align-items:center}
+.empty b{color:var(--fg)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-fg);border-color:var(--brand)}
+.mviews{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.mviews::-webkit-scrollbar{display:none}
+.mstage{position:relative;height:min(56vh,440px);min-height:260px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--stage)}
+.mstage canvas{display:block;width:100%;height:100%;touch-action:none}
+.mstage canvas:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.mmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-weight:600;color:var(--muted);background:var(--stage)}
+#mtags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mtag{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.9);color:#16202A;border:1px solid rgba(0,0,0,.18)}
+.mtag.name{font-size:12px}
+.mtag.dim{color:#1A569A}.mtag.elev{color:#8A5000}.mtag.grade{color:#17693B}.mtag.site{color:#6A2E8A}.mtag.note{font-weight:500;color:#33404D}
+button.mtag{pointer-events:auto;min-width:36px;min-height:28px;padding:0 6px;color:#fff;border:2px solid #fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sev-clash{background:#C2392A}.sev-verify{background:#8A5A0B}.sev-coordination{background:#0E6B75}.sev-document{background:#5E4D9A}
+button.mtag.on{outline:3px solid var(--accent);outline-offset:1px;z-index:2}
+.sevdot{width:14px;height:14px;border-radius:50%;flex:none}
+
+/* short screens (phone turned sideways): the action bar scrolls with the page instead of covering the form */
+@media (max-height:500px){
+  .dock{position:static;transform:none;width:auto;max-width:none;border-top:0;background:transparent;padding-bottom:12px}
+  .dock.abovetabs{margin-bottom:calc(var(--tabs-h) + env(safe-area-inset-bottom,0px))}
+  main.dockp,main.tabsp.dockp{padding-bottom:8px}
+  .mstage{height:72vh;min-height:220px}
+}
+
+.tlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.kv span.wrap{flex:1 1 0;min-width:0;text-align:left;overflow-wrap:anywhere;white-space:normal}
 </style>
 
 <div class="phone" id="app"></div>
@@ -339,6 +394,7 @@ const I = {
 
 Object.assign(I,{
   plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V4M4 7h9v4H4M4 13h15v4H4"/></svg>',
+  cube:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
   cube:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
   cube:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
   mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
@@ -389,7 +445,7 @@ const S = {
       folders:[{name:'Drawings (current set)',files:[{s:'A.102',t:'Architectural sheet, set plotted 10/28 (ASI 12)',d:'10/28/2026'}]}], rfis:[], tickets:[], logs:[]},
     {id:'ka', num:'121', name:'Kiddie Academy Gambrills', gc:'KasCon, Inc.', gcEmail:'', addr:'909 Saint Stephens Church Rd, Gambrills, MD 21054', foreman:'Not assigned yet',
       info:[['GC job / subcontract','26-107 · 26107-04-01'],['GC super / PM','Dan Barnett · Todd Marcin'],['Architect','Jarmel Kizel, plans dated 06/19/2025'],['Masonry scope','Brick water table and piers, porte cochere columns (4), trash enclosure']],
-      models:[], modelPending:'Being built now in the 3D modeling project. It will open here once it is added.',
+      models:[{file:'models/kiddie-academy.json', short:'Masonry 4D', title:'Masonry brick by brick, with scaffold and RFIs', kind:'3D + 4D schedule + RFI log', updated:'12/01/2026'}],
       folders:[
         {name:'Drawings (current set)',files:[{s:'Working set',t:'KasCon working set of drawings',d:'11/30/2026'},{s:'A-101',t:'Dimension plan (Jarmel Kizel)',d:'06/19/2025'},{s:'A-200',t:'Proposed elevations (Jarmel Kizel)',d:'06/19/2025'}]},
         {name:'Wells markups',files:[{s:'A-101 / A-200',t:'Masonry scope markup, for field layout',d:'11/30/2026'}]},
@@ -1128,10 +1184,16 @@ function startViewer(m, key){
   const sun2=new THREE.DirectionalLight(0xffffff,.22); sun2.position.set(-70,50,-90); scene.add(sun2);
   const groups=[];
   m.groups.forEach(g=>{
-    const a=b64i16(g.b64), f=new Float32Array(a.length); for(let i=0;i<a.length;i++) f[i]=a[i]/m.q;
+    const a=b64i16(g.b64); let f;
+    if(g.type==='b'){ // boxes: x0,y0,z0,x1,y1,z1 per box, expanded here into 12 triangles each (keeps the download small)
+      const F=[[0,1,2,0,2,3],[4,6,5,4,7,6],[0,4,5,0,5,1],[3,2,6,3,6,7],[0,3,7,0,7,4],[1,5,6,1,6,2]], nb=a.length/6; f=new Float32Array(nb*108);
+      for(let b=0,o=0;b<nb;b++){ const x0=a[b*6]/m.q,y0=a[b*6+1]/m.q,z0=a[b*6+2]/m.q,x1=a[b*6+3]/m.q,y1=a[b*6+4]/m.q,z1=a[b*6+5]/m.q;
+        const C=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+        for(const q of F) for(const k of q){ f[o++]=C[k][0]; f[o++]=C[k][1]; f[o++]=C[k][2]; } }
+    } else { f=new Float32Array(a.length); for(let i=0;i<a.length;i++) f[i]=a[i]/m.q; }
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(f,3));
     let obj;
-    if(g.type==='m'){ geo.computeVertexNormals();
+    if(g.type==='m'||g.type==='b'){ geo.computeVertexNormals();
       obj=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:g.c,side:THREE.DoubleSide,transparent:g.o<1,opacity:g.o,depthWrite:g.o>=1})); }
     else obj=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:g.c,transparent:g.o<1,opacity:g.o}));
     obj.userData={layer:g.layer,mask:g.mask}; scene.add(obj); groups.push(obj);
@@ -1147,7 +1209,7 @@ function startViewer(m, key){
   // Labels: placed on screen each frame; a label that would overlap one already placed is hidden until you zoom in. The selected clash always shows.
   function placeTags(){ const w=stage.clientWidth,h=stage.clientHeight, placed=[];
     const order=tags.slice().sort((a,b)=>(+b.dataset.i===nav.mPin)-(+a.dataset.i===nav.mPin));
-    order.forEach(el=>{ if(el.dataset.off==='1'){ el.hidden=true; return; } const p=m.pins[+el.dataset.i].p;
+    order.forEach(el=>{ if(el.dataset.off==='1'){ el.hidden=true; return; } const p=m.pins[+el.dataset.i].p; if(!p){ el.hidden=true; return; }
       tmp.set(p[0]-m.center[0],p[1]-m.center[1],p[2]-m.center[2]).project(camera);
       if(tmp.z>1||tmp.z<-1||Math.abs(tmp.x)>1.02||Math.abs(tmp.y)>1.02){ el.hidden=true; return; }
       const x=(tmp.x+1)/2*w, y=(1-tmp.y)/2*h;
@@ -1160,7 +1222,7 @@ function startViewer(m, key){
     apply(); renderer.render(scene,camera); placeTags(); }
   function invalidate(){ if(MV && !MV.raf) MV.raf=requestAnimationFrame(frame); }
   MV.invalidate=invalidate;
-  MV.focusPin=i=>{ const p=m.pins[i].p; const to={az:cam.az,pol:Math.min(cam.pol,1.3),r:Math.min(cam.r,S2*0.45),tx:p[0]-m.center[0],ty:p[1]-m.center[1],tz:p[2]-m.center[2]};
+  MV.focusPin=i=>{ const p=m.pins[i].p; if(!p) return; const to={az:cam.az,pol:Math.min(cam.pol,1.3),r:Math.min(cam.r,S2*0.45),tx:p[0]-m.center[0],ty:p[1]-m.center[1],tz:p[2]-m.center[2]};
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){ Object.assign(cam,to); MV.anim=null; } else MV.anim={from:{...cam},to,t0:performance.now()}; invalidate(); };
   MV.markPin=()=>{ tags.forEach(el=>el.classList.toggle('on', +el.dataset.i===nav.mPin)); };
   MV.view=name=>{ const v=VIEWS[name]; const to={az:v[0],pol:v[1],r:fit()*(name==='corner'?1:0.92),tx:0,ty:name==='plan'?0:-H*0.12,tz:0};
@@ -1234,7 +1296,7 @@ function fillModel(){
     $('#mtags').innerHTML=m.pins.map((p,i)=>`<${p.body?'button':'span'} class="mtag ${esc(p.cls||'')}" data-i="${i}" ${p.body?`data-mpin="${i}" aria-label="${esc(p.title)}"`:''} hidden>${esc(p.text)}</${p.body?'button':'span'}>`).join('');
     $('#mrest').innerHTML = `${modelStepCard(m)}<div id="mpinwrap">${modelPinCard(m)}</div>
       <div class="sec"><h2>Show</h2><div class="chips">${m.layers.map(([k,l])=>`<button class="chip" data-mlayer="${k}" aria-pressed="${nav.mLayers[k]!==false}">${esc(l)}</button>`).join('')}</div></div>
-      ${m.pins.some(p=>p.body)?`<details class="more"><summary>Clash log (${m.pins.filter(p=>p.body).length})</summary><div class="list">${m.pins.map((p,i)=>p.body?`<button class="item" data-mpin="${i}"><span class="sevdot ${esc(p.cls)}" aria-hidden="true"></span><div class="main"><div class="t">${esc(p.title.split(' · ').slice(0,2).join(' · '))}</div><div class="s">${esc(p.title.split(' · ').slice(2).join(' · '))}</div></div>${I.chev}</button>`:'').join('')}</div></details>`:''}
+      ${m.pins.some(p=>p.body)?`<details class="more"><summary>${esc(m.pinsLabel||'Clash log')} (${m.pins.filter(p=>p.body).length})</summary><div class="list">${m.pins.map((p,i)=>p.body?`<button class="item" data-mpin="${i}"><span class="sevdot ${esc(p.cls)}" aria-hidden="true"></span><div class="main"><div class="t">${esc(p.title.split(' · ').slice(0,2).join(' · '))}</div><div class="s">${esc(p.title.split(' · ').slice(2).join(' · '))}</div></div>${I.chev}</button>`:'').join('')}</div></details>`:''}
       <details class="more"><summary>Where this model comes from</summary><p class="muted small">${esc(m.basis)} The phone view is simplified: colors stand in for brick and stone textures.</p>
         <p class="small" style="margin-top:4px"><a class="tlink" href="${esc(m.source)}" target="_blank" rel="noopener noreferrer">Open the full-detail model</a></p></details>`;
     disposeViewer(); startViewer(m, md.file);

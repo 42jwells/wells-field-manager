@@ -1,6 +1,6 @@
 // Offline copy of the app. Change VERSION whenever any file changes so phones pick up the new copy.
-const VERSION = 'wfm-v4.1.0';
-const FILES = ["./", "index.html", "manifest.webmanifest", "lib/three.min.js", "models/chapelgate-stair2.json", "models/chapelgate-veneer.json", "models/luminis-dcmc.json", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
+const VERSION = 'wfm-v4.2.0';
+const FILES = ["./", "index.html", "manifest.webmanifest", "lib/three.min.js", "models/chapelgate-stair2.json", "models/chapelgate-veneer.json", "models/luminis-dcmc.json", "models/kiddie-academy.json", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
